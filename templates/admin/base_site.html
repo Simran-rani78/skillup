@@ -1,0 +1,688 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:'SkillUp Admin' }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  /* =========================================================
+     SkillUp Admin Universal Typography & Base Theme
+     ========================================================= */
+  body, input, select, textarea, button, table {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  }
+
+  /* Header Branding */
+  #header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important;
+    color: #ffffff !important;
+    padding: 12px 24px !important;
+    border-bottom: 2px solid #6366f1 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  #branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #branding h1 {
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  #branding h1 a:link, #branding h1 a:visited {
+    color: #ffffff !important;
+    text-decoration: none !important;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+  }
+
+  .view-site-pill {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 5px 14px;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    margin-left: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .view-site-pill:hover {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+  }
+
+  #user-tools {
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+  }
+
+  #user-tools a {
+    color: #cbd5e1 !important;
+    text-decoration: none !important;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  #user-tools a:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Breadcrumbs */
+  div.breadcrumbs {
+    padding: 10px 24px !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+  }
+
+  /* Content Containers */
+  #content {
+    padding: 20px 24px !important;
+  }
+
+  /* =========================================================
+     CATEGORY & INLINE SELECT STYLING (Fixing text cut-off & palette)
+     ========================================================= */
+  .field-category select,
+  #result_list select,
+  .field-skill_type select,
+  .field-proficiency_level select,
+  .field-status select,
+  .actions select {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 6px 12px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    line-height: 1.5 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    transition: all 0.15s ease-in-out !important;
+  }
+
+  /* Buttons */
+  .button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: #6366f1 !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    padding: 8px 18px !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    border: none !important;
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3) !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover {
+    background: #4f46e5 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  .admin-edit-btn {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    padding: 6px 14px !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    font-size: 0.8rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3) !important;
+    transition: all 0.15s ease !important;
+    white-space: nowrap !important;
+  }
+
+  .admin-edit-btn:hover {
+    background: #4338ca !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.4) !important;
+  }
+
+  .admin-edit-btn-secondary {
+    background: #e2e8f0 !important;
+    color: #1e293b !important;
+    padding: 5px 12px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+  }
+
+  /* Count Badges */
+  .badge-count-teachers {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  .badge-count-learners {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  .badge-count-total {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #6366f1;
+  }
+
+  /* =========================================================
+     LIGHT THEME STYLES (Default / html[data-theme="light"])
+     ========================================================= */
+  html[data-theme="light"],
+  :root:not([data-theme="dark"]) {
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-color: #e2e8f0;
+  }
+
+  html[data-theme="light"] div.breadcrumbs,
+  :root:not([data-theme="dark"]) div.breadcrumbs {
+    background: #f1f5f9 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+  }
+
+  html[data-theme="light"] div.breadcrumbs a,
+  :root:not([data-theme="dark"]) div.breadcrumbs a {
+    color: #4f46e5 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Light Theme Left Sidebar */
+  html[data-theme="light"] #nav-sidebar,
+  :root:not([data-theme="dark"]) #nav-sidebar {
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar .module,
+  :root:not([data-theme="dark"]) #nav-sidebar .module {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar caption,
+  :root:not([data-theme="dark"]) #nav-sidebar caption {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 12px !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar caption a,
+  html[data-theme="light"] #nav-sidebar caption .section,
+  :root:not([data-theme="dark"]) #nav-sidebar caption a,
+  :root:not([data-theme="dark"]) #nav-sidebar caption .section {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar tr,
+  :root:not([data-theme="dark"]) #nav-sidebar tr {
+    background: transparent !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar th a,
+  :root:not([data-theme="dark"]) #nav-sidebar th a {
+    color: #1e293b !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar th a:hover,
+  :root:not([data-theme="dark"]) #nav-sidebar th a:hover {
+    background: #e2e8f0 !important;
+    color: #4f46e5 !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar .current-model th a,
+  :root:not([data-theme="dark"]) #nav-sidebar .current-model th a {
+    background: #e0e7ff !important;
+    color: #4338ca !important;
+    font-weight: 800 !important;
+  }
+
+  html[data-theme="light"] #nav-sidebar-filter,
+  :root:not([data-theme="dark"]) #nav-sidebar-filter {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    margin: 10px !important;
+    width: calc(100% - 20px) !important;
+  }
+
+  /* Light Theme Table */
+  html[data-theme="light"] #result_list th,
+  :root:not([data-theme="dark"]) #result_list th {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    padding: 12px 14px !important;
+  }
+
+  html[data-theme="light"] #result_list td,
+  :root:not([data-theme="dark"]) #result_list td {
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    font-size: 0.88rem !important;
+    padding: 10px 14px !important;
+    vertical-align: middle !important;
+  }
+
+  html[data-theme="light"] #result_list tr:hover td,
+  :root:not([data-theme="dark"]) #result_list tr:hover td {
+    background: #f8fafc !important;
+  }
+
+  html[data-theme="light"] .field-name a,
+  :root:not([data-theme="dark"]) .field-name a {
+    color: #312e81 !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    text-decoration: none !important;
+  }
+
+  html[data-theme="light"] .field-name a:hover,
+  :root:not([data-theme="dark"]) .field-name a:hover {
+    color: #4f46e5 !important;
+    text-decoration: underline !important;
+  }
+
+  html[data-theme="light"] .field-category select,
+  html[data-theme="light"] #result_list select,
+  :root:not([data-theme="dark"]) .field-category select,
+  :root:not([data-theme="dark"]) #result_list select {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+  }
+
+  html[data-theme="light"] .field-created_at,
+  :root:not([data-theme="dark"]) .field-created_at {
+    color: #475569 !important;
+    font-weight: 500 !important;
+  }
+
+  html[data-theme="light"] .badge-count-teachers,
+  :root:not([data-theme="dark"]) .badge-count-teachers {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #86efac !important;
+  }
+
+  html[data-theme="light"] .badge-count-learners,
+  :root:not([data-theme="dark"]) .badge-count-learners {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #7dd3fc !important;
+  }
+
+  /* Light Theme Right Filter Sidebar */
+  html[data-theme="light"] #changelist-filter,
+  :root:not([data-theme="dark"]) #changelist-filter {
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    padding: 16px !important;
+  }
+
+  html[data-theme="light"] #changelist-filter h2,
+  :root:not([data-theme="dark"]) #changelist-filter h2 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    font-size: 0.85rem !important;
+    text-transform: uppercase !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="light"] #changelist-filter h3,
+  :root:not([data-theme="dark"]) #changelist-filter h3 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    font-size: 0.82rem !important;
+    margin-top: 14px !important;
+  }
+
+  html[data-theme="light"] #changelist-filter li a,
+  :root:not([data-theme="dark"]) #changelist-filter li a {
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    display: block !important;
+    padding: 3px 0 !important;
+    text-decoration: none !important;
+  }
+
+  html[data-theme="light"] #changelist-filter li a:hover,
+  :root:not([data-theme="dark"]) #changelist-filter li a:hover {
+    color: #4f46e5 !important;
+    font-weight: 700 !important;
+  }
+
+  html[data-theme="light"] #changelist-filter li.selected a,
+  :root:not([data-theme="dark"]) #changelist-filter li.selected a {
+    color: #4338ca !important;
+    font-weight: 800 !important;
+    border-left: 3px solid #4f46e5 !important;
+    padding-left: 6px !important;
+  }
+
+  /* Light Theme Search */
+  html[data-theme="light"] #searchbar,
+  :root:not([data-theme="dark"]) #searchbar {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+  }
+
+
+  /* =========================================================
+     DARK THEME STYLES (html[data-theme="dark"] and dark media)
+     ========================================================= */
+  html[data-theme="dark"] {
+    --bg-main: #090d16;
+    --card-bg: #111827;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --border-color: #1f2937;
+  }
+
+  html[data-theme="dark"] body {
+    background: #090d16 !important;
+    color: #f8fafc !important;
+  }
+
+  html[data-theme="dark"] div.breadcrumbs {
+    background: #0f172a !important;
+    border-bottom: 1px solid #1e293b !important;
+    color: #94a3b8 !important;
+  }
+
+  html[data-theme="dark"] div.breadcrumbs a {
+    color: #818cf8 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Dark Theme Left Sidebar */
+  html[data-theme="dark"] #nav-sidebar {
+    background: #0f172a !important;
+    border-right: 1px solid #1e293b !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar .module {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar caption {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 12px !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar caption a,
+  html[data-theme="dark"] #nav-sidebar caption .section {
+    color: #94a3b8 !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar tr {
+    background: transparent !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar th a {
+    color: #e2e8f0 !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar th a:hover {
+    background: #1e293b !important;
+    color: #818cf8 !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar .current-model th a {
+    background: rgba(99, 102, 241, 0.25) !important;
+    color: #a5b4fc !important;
+    font-weight: 800 !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar-filter {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #334155 !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    margin: 10px !important;
+    width: calc(100% - 20px) !important;
+  }
+
+  html[data-theme="dark"] #nav-sidebar-filter::placeholder {
+    color: #64748b !important;
+  }
+
+  /* Dark Theme Table */
+  html[data-theme="dark"] #result_list {
+    background: #111827 !important;
+  }
+
+  html[data-theme="dark"] #result_list th {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: 2px solid #334155 !important;
+    padding: 12px 14px !important;
+  }
+
+  html[data-theme="dark"] #result_list td {
+    background: #111827 !important;
+    border-bottom: 1px solid #1f2937 !important;
+    color: #f8fafc !important;
+    font-size: 0.88rem !important;
+    padding: 10px 14px !important;
+    vertical-align: middle !important;
+  }
+
+  html[data-theme="dark"] #result_list tr:hover td {
+    background: #1e293b !important;
+  }
+
+  html[data-theme="dark"] .field-name a {
+    color: #a5b4fc !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    text-decoration: none !important;
+  }
+
+  html[data-theme="dark"] .field-name a:hover {
+    color: #c7d2fe !important;
+    text-decoration: underline !important;
+  }
+
+  html[data-theme="dark"] .field-category select,
+  html[data-theme="dark"] #result_list select {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #475569 !important;
+  }
+
+  html[data-theme="dark"] .field-category select option,
+  html[data-theme="dark"] #result_list select option {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+  }
+
+  html[data-theme="dark"] .field-created_at {
+    color: #94a3b8 !important;
+    font-weight: 500 !important;
+  }
+
+  html[data-theme="dark"] .badge-count-teachers {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #34d399 !important;
+    border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  }
+
+  html[data-theme="dark"] .badge-count-learners {
+    background: rgba(14, 165, 233, 0.2) !important;
+    color: #38bdf8 !important;
+    border: 1px solid rgba(14, 165, 233, 0.4) !important;
+  }
+
+  /* Dark Theme Right Filter Sidebar */
+  html[data-theme="dark"] #changelist-filter {
+    background: #111827 !important;
+    border: 1.5px solid #1f2937 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+    padding: 16px !important;
+  }
+
+  html[data-theme="dark"] #changelist-filter h2 {
+    color: #f8fafc !important;
+    font-weight: 800 !important;
+    font-size: 0.85rem !important;
+    text-transform: uppercase !important;
+    border-bottom: 2px solid #374151 !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-theme="dark"] #changelist-filter h3 {
+    color: #f8fafc !important;
+    font-weight: 800 !important;
+    font-size: 0.82rem !important;
+    margin-top: 14px !important;
+  }
+
+  html[data-theme="dark"] #changelist-filter li a {
+    color: #cbd5e1 !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    display: block !important;
+    padding: 3px 0 !important;
+    text-decoration: none !important;
+  }
+
+  html[data-theme="dark"] #changelist-filter li a:hover {
+    color: #818cf8 !important;
+    font-weight: 700 !important;
+  }
+
+  html[data-theme="dark"] #changelist-filter li.selected a {
+    color: #818cf8 !important;
+    font-weight: 800 !important;
+    border-left: 3px solid #6366f1 !important;
+    padding-left: 6px !important;
+  }
+
+  /* Dark Theme Search */
+  html[data-theme="dark"] #searchbar {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #334155 !important;
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+  }
+
+  html[data-theme="dark"] #searchbar::placeholder {
+    color: #64748b !important;
+  }
+
+  html[data-theme="dark"] .admin-edit-btn-secondary {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="branding">
+  <div class="brand-badge">
+    <i class="bi bi-mortarboard-fill"></i>
+  </div>
+  <h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+      <span>Skill<span style="color: #818cf8;">Up</span></span>
+      <span style="font-weight: 400; font-size: 0.85rem; color: #94a3b8; margin-left: 6px;">| Administration</span>
+    </a>
+  </h1>
+  <a href="{% url 'home' %}" target="_blank" class="view-site-pill">
+    <i class="bi bi-box-arrow-up-right"></i> View Student Site
+  </a>
+</div>
+{% endblock %}
